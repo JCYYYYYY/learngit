@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# Testing / Reports
+.pytest_cache/
+reports/report.html
+reports/allure_results/
+logs/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment config with secrets
+config/env/prod.yaml

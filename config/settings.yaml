@@ -1,0 +1,45 @@
+# ============================================================
+# API Automation Test Framework - 全局配置
+# ============================================================
+
+# --- 默认配置 (所有环境共用) ---
+default:
+  timeout: 30                # 请求超时时间 (秒)
+  retry: 2                   # 重试次数
+  retry_interval: 1          # 重试间隔 (秒)
+  verify_ssl: true           # 是否验证 SSL 证书
+  headers:                   # 全局默认请求头
+    Content-Type: "application/json"
+    Accept: "application/json"
+
+# --- 数据驱动配置 ---
+data_driven:
+  data_dirs:                 # 测试数据搜索目录
+    - "test_data/yaml"
+    - "test_data/json"
+    - "test_data/excel"
+  variable_prefix: "$"       # 变量引用前缀
+  variable_pattern: "\\$([a-zA-Z_][a-zA-Z0-9_]*)"  # 变量名正则
+
+# --- 报告配置 ---
+report:
+  html_dir: "reports"        # HTML 报告输出目录
+  allure_dir: "reports/allure_results"  # Allure 结果目录
+  self_contained_html: true  # 生成自包含 HTML
+
+# --- 日志配置 ---
+log:
+  dir: "logs"                # 日志输出目录
+  console_level: "INFO"      # 控制台级别
+  file_level: "DEBUG"        # 文件级别
+
+# ============================================================
+# 环境配置引用 (实际值在各 env/*.yaml 中)
+# ============================================================
+env:
+  dev:
+    base_url: "http://localhost:8080"
+  staging:
+    base_url: "https://staging-api.example.com"
+  prod:
+    base_url: "https://api.example.com"

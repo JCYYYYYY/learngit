@@ -1,0 +1,133 @@
+# ============================================================
+# 用户管理 API 测试数据 (YAML 数据驱动示例)
+# ============================================================
+test_suite: "用户管理 API"
+description: "用户模块的 CRUD 接口测试用例"
+
+test_cases:
+  # ---- 查询 ----
+  - name: "获取用户列表"
+    description: "GET /api/users 应返回用户数组和 200 状态码"
+    tags: ["smoke"]
+    request:
+      method: GET
+      url: "/api/users"
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: response_time
+        max_ms: 5000
+
+  - name: "查询单个用户"
+    description: "GET /api/users/1 应返回指定用户信息"
+    request:
+      method: GET
+      url: "/api/users/1"
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: jsonpath
+        expression: "$.id"
+        exists: true
+      - type: jsonpath
+        expression: "$.username"
+        exists: true
+
+  - name: "查询不存在的用户"
+    description: "GET /api/users/999999 应返回 404"
+    request:
+      method: GET
+      url: "/api/users/999999"
+    assertions:
+      - type: status_code
+        expected: 404
+
+  # ---- 创建 ----
+  - name: "创建新用户"
+    description: "POST /api/users 创建用户并验证返回数据"
+    tags: ["smoke"]
+    request:
+      method: POST
+      url: "/api/users"
+      json:
+        username: "auto_test_user"
+        email: "auto_test@example.com"
+        role: "member"
+    assertions:
+      - type: status_code
+        expected: 201
+      - type: jsonpath
+        expression: "$.username"
+        expected: "auto_test_user"
+      - type: jsonpath
+        expression: "$.id"
+        exists: true
+    extract:
+      - name: "created_user_id"
+        source: "jsonpath"
+        expression: "$.id"
+
+  - name: "创建用户-缺少必填字段"
+    description: "缺少 username 时应返回 400"
+    request:
+      method: POST
+      url: "/api/users"
+      json:
+        email: "missing_username@test.com"
+    assertions:
+      - type: status_code
+        expected: 400
+
+  # ---- 更新 ----
+  - name: "更新用户信息"
+    description: "PUT /api/users/{id} 更新用户邮箱"
+    request:
+      method: PUT
+      url: "/api/users/$created_user_id"
+      json:
+        email: "updated@example.com"
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: jsonpath
+        expression: "$.email"
+        expected: "updated@example.com"
+
+  # ---- 删除 ----
+  - name: "删除用户"
+    description: "DELETE /api/users/{id} 删除已创建的用户"
+    request:
+      method: DELETE
+      url: "/api/users/$created_user_id"
+    assertions:
+      - type: status_code
+        expected: 200
+
+  - name: "删除不存在的用户"
+    description: "DELETE /api/users/999999 应返回 404"
+    request:
+      method: DELETE
+      url: "/api/users/999999"
+    assertions:
+      - type: status_code
+        expected: 404
+
+  # ---- 登录 ----
+  - name: "用户登录-成功"
+    description: "使用有效凭据登录获取 token"
+    request:
+      method: POST
+      url: "/api/login"
+      json:
+        username: "admin"
+        password: "123456"
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: jsonpath
+        expression: "$.data.token"
+        exists: true
+    extract:
+      - name: "auth_token"
+        source: "jsonpath"
+        expression: "$.data.token"
